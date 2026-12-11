@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15171b">
+<title>Tuff Tray Stand · Build Guide</title>
+<style>
+  :root{
+    --bg:#15171b; --card:#1e2127; --card2:#262a31; --fg:#ece8df; --mut:#a19d94; --bd:#343941;
+    --acc:#f2a541; --acc2:#ffd08a; --ok:#6fcf8e; --warn:#ff8a65; --wood:rgba(222,176,112,.42); --wood2:rgba(222,176,112,.16); --tray:rgba(140,150,165,.16);
+    --r:12px;
+  }
+  :root.light{
+    --bg:#f4f1ea; --card:#ffffff; --card2:#f0ece3; --fg:#1d1c1a; --mut:#66625a; --bd:#d8d2c6;
+    --acc:#b8650f; --acc2:#8a4a07; --ok:#1f8a4c; --warn:#c0391b; --wood:rgba(200,140,60,.35); --wood2:rgba(200,140,60,.12); --tray:rgba(60,70,85,.10);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  a{color:var(--acc)}
+  header.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--bd);padding:10px 16px calc(10px) 16px}
+  .toprow{display:flex;align-items:center;gap:10px;max-width:980px;margin:0 auto}
+  .toprow h1{font-size:1.05rem;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar{max-width:980px;margin:8px auto 0;height:6px;background:var(--card2);border-radius:6px;overflow:hidden}
+  .bar>i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+  .pct{font-variant-numeric:tabular-nums;color:var(--mut);font-size:.85rem;min-width:7ch;text-align:right}
+  button,.btn{font:inherit;color:var(--fg);background:var(--card2);border:1px solid var(--bd);border-radius:10px;padding:8px 12px;min-height:42px;cursor:pointer}
+  button.on{background:var(--acc);color:#1a1206;border-color:var(--acc)}
+  button.icon{padding:8px 10px;font-size:.85rem}
+  nav.jump{max-width:980px;margin:8px auto 0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+  nav.jump a{flex:none;font-size:.82rem;color:var(--mut);text-decoration:none;border:1px solid var(--bd);border-radius:999px;padding:4px 10px}
+  main{max-width:980px;margin:0 auto;padding:16px 16px 80px}
+  section{margin:0 0 22px}
+  h2{font-size:1.2rem;margin:26px 0 10px;scroll-margin-top:120px}
+  h3{font-size:1rem;margin:14px 0 6px}
+  .card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:14px 16px}
+  .mut{color:var(--mut)}
+  .small{font-size:.86rem}
+  .seg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+  .seg button{flex:1 1 auto}
+  .lbl{font-size:.82rem;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin-top:6px}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+  .key{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .key div{background:var(--card2);border-radius:10px;padding:10px 12px}
+  .key b{display:block;font-size:1.55rem;line-height:1.15;color:var(--acc2);font-variant-numeric:tabular-nums}
+  .key span{font-size:.8rem;color:var(--mut)}
+  .meas{display:grid;gap:10px}
+  .mrow{display:grid;grid-template-columns:3.2em 1fr 7.5em;gap:10px;align-items:center;background:var(--card2);border-radius:10px;padding:10px 12px}
+  .mrow .id{font-weight:700;color:var(--acc)}
+  .mrow input{font:inherit;font-size:1.1rem;width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--fg);text-align:right}
+  .mrow .hint{font-size:.82rem;color:var(--mut)}
+  @media (max-width:560px){.mrow{grid-template-columns:2.2em 1fr;row-gap:8px}.mrow input{grid-column:2}}
+  .flag{border-radius:10px;padding:10px 12px;margin:8px 0;font-size:.92rem;border-left:4px solid}
+  .flag.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+  .flag.warn{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent)}
+  .flag.info{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent)}
+  table{border-collapse:collapse;width:100%;font-size:.92rem}
+  th,td{border-bottom:1px solid var(--bd);padding:8px 6px;text-align:left;vertical-align:top}
+  th{color:var(--mut);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em}
+  td.num{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+  .boards .b{background:var(--card2);border-radius:10px;padding:10px 12px;margin:8px 0}
+  .stick{display:flex;height:26px;border-radius:5px;overflow:hidden;border:1px solid var(--bd);margin-top:6px;background:repeating-linear-gradient(45deg,transparent 0 6px,var(--bd) 6px 7px)}
+  .stick i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:.72rem;background:var(--wood);border-right:2px solid var(--bg);white-space:nowrap;overflow:hidden;color:var(--fg)}
+  .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:12px}
+  @media (max-width:520px){.figs{grid-template-columns:1fr}}
+  figure{margin:0;background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:10px}
+  figcaption{font-size:.82rem;color:var(--mut);margin-top:6px}
+  svg{width:100%;height:auto;display:block}
+  svg text{fill:var(--fg);font-family:inherit}
+  svg .wood{fill:var(--wood);stroke:var(--fg);stroke-width:1.4;vector-effect:non-scaling-stroke}
+  svg .far{fill:var(--wood2);stroke:var(--fg);stroke-width:1.1;stroke-dasharray:5 3;vector-effect:non-scaling-stroke}
+  svg .tray{fill:var(--tray);stroke:var(--fg);stroke-width:1.3;vector-effect:non-scaling-stroke}
+  svg .rim{fill:none;stroke:var(--mut);stroke-width:1;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
+  svg .hot{fill:var(--acc);stroke:var(--fg);stroke-width:1;vector-effect:non-scaling-stroke}
+  svg .dim{stroke:var(--mut);stroke-width:1;fill:none;vector-effect:non-scaling-stroke}
+  svg .floor{stroke:var(--mut);stroke-width:2;vector-effect:non-scaling-stroke}
+  svg .hole{fill:var(--bg);stroke:var(--fg);stroke-width:1.2;vector-effect:non-scaling-stroke}
+  svg .screw{fill:var(--fg)}
+  svg .arrow{stroke:var(--acc);stroke-width:2;fill:none;vector-effect:non-scaling-stroke}
+  .steps{display:grid;gap:12px}
+  .step{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:14px 16px;scroll-margin-top:120px}
+  .step.done{opacity:.55}
+  .step.done .sfig{display:none}
+  .shead{display:flex;gap:12px;align-items:flex-start}
+  .chk{flex:none;width:34px;height:34px;border-radius:9px;border:2px solid var(--acc);background:transparent;display:grid;place-items:center;padding:0;min-height:0;font-size:1.1rem;color:#1a1206}
+  .step.done .chk{background:var(--acc)}
+  .stitle{font-weight:700;margin:3px 0 0;flex:1}
+  .snum{color:var(--acc);margin-right:6px}
+  .sbody{margin:8px 0 0 46px}
+  .sbody ul{margin:6px 0;padding-left:20px}
+  .sbody li{margin:3px 0}
+  .val{color:var(--acc2);font-weight:700;white-space:nowrap}
+  .sfig{margin-top:10px;max-width:560px}
+  .next{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:11;background:var(--acc);color:#1a1206;border:none;font-weight:700;border-radius:999px;padding:12px 18px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+  details{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:10px 14px}
+  summary{cursor:pointer;font-weight:600}
+  .tag{display:inline-block;font-size:.72rem;border:1px solid var(--bd);border-radius:999px;padding:1px 8px;color:var(--mut);margin-left:6px;vertical-align:middle}
+  @media print{
+    header.top,.next,nav.jump,.chk,button{display:none!important}
+    :root{--bg:#fff;--card:#fff;--card2:#f4f4f4;--fg:#000;--mut:#444;--bd:#bbb;--acc:#b8650f;--acc2:#000}
+    .step.done{opacity:1}.step.done .sfig{display:block}
+    .step,figure,.card{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="toprow">
+    <h1>Tuff Tray Stand</h1>
+    <span class="pct" id="pct">0 / 0</span>
+    <button class="icon" id="wake" title="Keep the screen on">☀ Awake</button>
+    <button class="icon" id="theme" title="Light or dark">◐</button>
+  </div>
+  <div class="bar"><i id="barfill"></i></div>
+  <nav class="jump">
+    <a href="#setup">Setup</a><a href="#measure">Measure</a><a href="#numbers">Numbers</a><a href="#cuts">Cut list</a><a href="#hardware">Hardware</a><a href="#figures">Figures</a><a href="#steps">Steps</a><a href="#storage">Storage</a><a href="#notes">Notes</a>
+  </nav>
+</header>
+
+<main>
+  <p class="mut small" style="margin-top:0">Cross-lap stand for a MEKA Tuff Tray. Two H-frames lock together at the center and lift apart for storage. Option B adds legs that fold flat. All values on this page update when you change the settings or enter measurements. Your settings and checked steps save on this device.</p>
+
+  <section id="setup">
+    <h2>1 · Setup</h2>
+    <div class="card">
+      <div class="lbl">Tray</div>
+      <div class="seg" data-key="size">
+        <button data-v="S">Small · 28 in</button><button data-v="L">Large · 38 in</button>
+      </div>
+      <div class="lbl">Rail top height (tray floor)</div>
+      <div class="seg" data-key="H">
+        <button data-v="18">18 in · toddler</button><button data-v="22">22 in · age 3–6</button><button data-v="26">26 in · age 6–9</button>
+      </div>
+      <div class="lbl">Legs</div>
+      <div class="seg" data-key="opt">
+        <button data-v="A">A · Fixed (glued)</button><button data-v="B">B · Fold-flat (bolted)</button>
+      </div>
+      <div class="lbl">Leg stock</div>
+      <div class="seg" data-key="leg">
+        <button data-v="2x4">2x4</button><button data-v="2x3">2x3</button>
+      </div>
+      <div id="legnote"></div>
+    </div>
+  </section>
+
+  <section id="measure">
+    <h2>2 · Measure first</h2>
+    <p class="small mut">Type inches as <code>1.25</code>, <code>1 1/4</code> or <code>1-1/4</code>. Empty fields use the estimate.</p>
+    <div class="card">
+      <h3 style="margin-top:0">Your lumber</h3>
+      <div class="meas">
+        <div class="mrow"><span class="id">S1</span><div>Board thickness<div class="hint">Real size. Usually 1-1/2 in.</div></div><input inputmode="decimal" data-m="S1" placeholder="1 1/2"></div>
+        <div class="mrow"><span class="id">S2</span><div>2x4 width<div class="hint">Real size. Usually 3-1/2 in.</div></div><input inputmode="decimal" data-m="S2" placeholder="3 1/2"></div>
+      </div>
+      <h3>The tray</h3>
+      <p class="small mut" style="margin:0 0 8px">Put the tray right side up on a flat table for M3. Turn it upside down for the others.</p>
+      <div class="meas">
+        <div class="mrow"><span class="id">M1</span><div>Rim channel width<div class="hint">Inner wall to outer wall, at a cut corner.</div></div><input inputmode="decimal" data-m="M1" placeholder="?"></div>
+        <div class="mrow"><span class="id">M2</span><div>Rim channel depth<div class="hint">Open edge up to the inside top of the rim.</div></div><input inputmode="decimal" data-m="M2" placeholder="?"></div>
+        <div class="mrow"><span class="id">M3</span><div>Rim drop<div class="hint">Tray upright on a table. Floor touches, rim edge in the air: enter the rim gap as a NEGATIVE number. Rim edge touches, floor in the air: enter the floor gap as positive. Both touch: 0.</div></div><input inputmode="decimal" data-m="M3" placeholder="0"></div>
+        <div class="mrow"><span class="id">M4</span><div>Across cut corners<div class="hint">Upside down. From one cut-corner side to the opposite one, inside of the channel OUTER wall to inside of the outer wall.</div></div><input inputmode="decimal" data-m="M4" placeholder="?"></div>
+        <div class="mrow" id="m5row"><span class="id">M5</span><div>Across cut corners, inner walls<div class="hint">Only needed if M3 is positive. Inside face of the rim INNER wall to the opposite one.</div></div><input inputmode="decimal" data-m="M5" placeholder="?"></div>
+      </div>
+      <div id="mflags"></div>
+    </div>
+  </section>
+
+  <section id="numbers">
+    <h2>3 · Key numbers</h2>
+    <div class="key" id="key"></div>
+    <div id="keyflags"></div>
+  </section>
+
+  <section id="cuts">
+    <h2>4 · Cut list</h2>
+    <div class="card">
+      <table id="cutlist"></table>
+      <h3>Board yield</h3>
+      <div class="boards" id="boards"></div>
+      <p class="small mut">Use straight, dry, kiln-dried SPF or fir. Do not use pressure-treated lumber for a kids' play surface. Use cedar if the stand lives outside.</p>
+    </div>
+  </section>
+
+  <section id="hardware">
+    <h2>5 · Hardware, supplies, tools</h2>
+    <div class="card">
+      <table id="hw"></table>
+      <p class="small mut" style="margin-bottom:0"><b>Tools:</b> miter saw, table saw with dado stack (or circular saw and chisel), drill/driver, 3/8 in brad-point bit, router with 1/4 in roundover bit, square, clamps.</p>
+    </div>
+  </section>
+
+  <section id="figures">
+    <h2>6 · Figures</h2>
+    <div class="figs" id="figs"></div>
+  </section>
+
+  <section id="steps">
+    <h2>7 · Build steps <button class="icon" id="reset" style="float:right;font-size:.8rem;min-height:34px">Clear checks</button></h2>
+    <div class="steps" id="steplist"></div>
+  </section>
+
+  <section id="storage">
+    <h2>8 · Storage</h2>
+    <div class="card"><table id="store"></table></div>
+  </section>
+
+  <section id="notes">
+    <h2>9 · Notes and limits</h2>
+    <div class="card" id="notelist"></div>
+  </section>
+
+  <section id="research">
+    <h2>10 · Research</h2>
+    <details>
+      <summary>Sources and what they show</summary>
+      <table style="margin-top:8px">
+        <tr><th>Fact</th><th>Value</th><th>Source</th></tr>
+        <tr><td>MEKA tray sizes</td><td>Small 28 × 28 × 2 in. Large 38 × 38 × 2 in.</td><td><a href="https://mekasensoryplay.com/products/color-tuff-trays">mekasensoryplay.com</a></td></tr>
+        <tr><td>Tray shape</td><td>Octagon (square with cut corners). Thick rolled rim, hollow underneath.</td><td>MEKA product photos</td></tr>
+        <tr><td>MEKA stand heights</td><td>18 / 22 / 26 in (45 / 55 / 65 cm)</td><td><a href="https://mekasensoryplay.com/products/tuff-tray-stands">mekasensoryplay.com</a></td></tr>
+        <tr><td>MEKA stand</td><td>Four metal U-frames. Top bars push up into the hollow rim to locate the tray.</td><td>MEKA stand photos</td></tr>
+        <tr><td>Reference stand</td><td>Two H-frames, cross-halving at center. Leg-top horns go into the hollow rim.</td><td>Your photos</td></tr>
+      </table>
+      <p class="small mut">Not published: rim channel width, depth, corner-cut size. That is why section 2 exists. Corner cut in the figures is an estimate (1/4 of the side).</p>
+    </details>
+  </section>
+</main>
+
+<button class="next" id="next">Next step ↓</button>
+
+<script>
+(() => {
+  const KEY = 'tuffTrayStand.v1';
+  const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+  const st = Object.assign({ size:'S', H:'22', opt:'A', leg:'2x4', m:{}, done:{}, light:false }, saved);
+  st.m = st.m || {}; st.done = st.done || {};
+  const save = () => localStorage.setItem(KEY, JSON.stringify(st));
+
+  // ---------- helpers ----------
+  const $ = s => document.querySelector(s);
+  const parseIn = s => {
+    if (s == null) return NaN;
+    s = String(s).trim().replace(/(″|"|in\.?|inches)$/i, '').trim();
+    if (!s) return NaN;
+    const m = s.match(/^(-?)\s*(?:(\d+(?:\.\d+)?)(?:[\s-]+(\d+)\/(\d+))?|(\d+)\/(\d+))$/);
+    if (!m) return NaN;
+    const sign = m[1] ? -1 : 1;
+    let v = m[5] ? (+m[5] / +m[6]) : (+m[2] + (m[3] ? +m[3] / +m[4] : 0));
+    return sign * v;
+  };
+  const fr = (x, unit = ' in', den = 16) => {
+    if (!isFinite(x)) return '—';
+    const sg = x < 0 ? '−' : ''; x = Math.abs(x);
+    let w = Math.floor(x), n = Math.round((x - w) * den);
+    if (n === den) { w++; n = 0; }
+    if (!n) return sg + w + unit;
+    let d = den; while (n % 2 === 0) { n /= 2; d /= 2; }
+    return sg + (w ? w + '-' : '') + n + '/' + d + unit;
+  };
+  const v = (x, den) => `<span class="val">${fr(x, ' in', den)}</span>`;
+  const fn = (x, u = ' in') => fr(x, u, 32);
+  const num = k => parseIn(st.m[k]);
+  const has = k => isFinite(num(k));
+
+  // ---------- model ----------
+  function model() {
+    const d = {};
+    d.t = has('S1') ? num('S1') : 1.5;
+    d.w = has('S2') ? num('S2') : 3.5;
+    d.lw = st.leg === '2x4' ? d.w : (d.w - 1);     // 2x3 = 2-1/2 when 2x4 = 3-1/2
+    d.S = st.size === 'S' ? 28 : 38;
+    d.H = +st.H;
+    d.est = st.size === 'S' ? 28 : 39;
+    d.M3 = has('M3') ? num('M3') : 0;
+    d.noHorn = d.M3 > 0;
+    d.flags = []; d.mflags = [];
+
+    if (d.noHorn) {
+      d.hh = 0; d.hw = 0;
+      d.measured = has('M5');
+      d.rail = d.measured ? num('M5') - 0.5 : d.est - 3;
+      d.mflags.push(['info', `M3 is positive: the rim hangs below the tray floor. Skip the horns. The rails stop inside the rim inner wall, and the rim drops around the frame to locate the tray. Rail length = M5 − 1/2 in.`]);
+      if (!d.measured) d.mflags.push(['warn', 'Enter M5 to get the real rail length.']);
+    } else {
+      const depthIn = has('M2') ? Math.min(1, num('M2') - 0.25) : 1;
+      d.hh = Math.max(0, -d.M3) + depthIn;
+      d.hw = has('M1') ? Math.min(1, num('M1') - 0.25) : 1;
+      d.measured = has('M4');
+      d.rail = d.measured ? num('M4') - 0.5 : d.est;
+      if (has('M1')) d.mflags.push(num('M1') >= 1.125 ? ['ok', `Horn ${fr(d.hw)} wide fits the ${fr(num('M1'))} channel with clearance.`]
+                                                      : ['warn', `Channel is narrow. Horn reduced to ${fr(d.hw)} wide.${d.hw < 0.5 ? ' That is too thin to be strong. Use the no-horn method: enter M3 as positive or add stop blocks under the rim.' : ''}`]);
+      if (has('M2')) d.mflags.push(num('M2') >= 0.75 ? ['ok', `Horn goes ${fr(depthIn)} into the ${fr(num('M2'))} channel. It will not touch the top.`]
+                                                      : ['warn', `Channel is shallow. Horn only goes ${fr(depthIn)} in.`]);
+      if (d.M3 < 0) d.mflags.push(['info', `Rim edge sits ${fr(-d.M3)} above the floor line. Horn height increased to ${fr(d.hh)}.`]);
+      if (!d.measured) d.mflags.push(['warn', 'M4 is empty. Rail length is an estimate. Cut the rails 2 in long and trim after the test fit.']);
+    }
+    d.leg = d.H + d.hh;
+    d.cutRail = d.measured ? d.rail : d.rail + 2;
+    d.trimEach = (d.cutRail - d.rail) / 2;
+    d.nw = d.t + 1/32;
+    d.nd = d.w / 2;
+    // Option B hole layout, measured from the rail end and the rail bottom edge
+    d.P = { x: d.lw - 1, z: 1 };
+    d.L = { x: 1, z: d.w - 1 };
+    d.pinGap = Math.hypot(d.P.x - d.L.x, d.P.z - d.L.z);
+    d.foldExt = d.H - d.w + 1;                 // leg length past the pivot when folded
+    d.foldEnd = d.P.x + d.foldExt;             // must be <= rail
+    d.foldH = d.w + Math.max(0, d.lw - 2);
+    d.foldLen = d.rail + d.hh;
+    // stability (diagonal layout)
+    d.legR = d.rail / 2 - d.lw / 2;
+    d.tip = d.legR / Math.SQRT2;
+    d.edge = d.S / 2;
+    if (st.opt === 'B' && st.leg === '2x3') d.flags.push(['warn', 'Option B needs 2x4 legs. A 2x3 is too narrow for two 3/8 in holes with safe edge distance.']);
+    if (st.opt === 'B' && d.foldEnd > d.rail) d.flags.push(['warn', `Folded legs pass the far rail end by ${fr(d.foldEnd - d.rail)}. Use a lower height or the Large tray.`]);
+    return d;
+  }
+
+  // ---------- board packing ----------
+  function pack(parts, L, kerf = 0.125, trim = 1) {
+    const ps = parts.slice().sort((a, b) => b.len - a.len), boards = [];
+    for (const p of ps) {
+      if (p.len > L - trim) return null;
+      let b = boards.find(b => b.used + (b.items.length ? kerf : 0) + p.len <= L - trim);
+      if (!b) { b = { used: 0, items: [] }; boards.push(b); }
+      b.used += (b.items.length ? kerf : 0) + p.len; b.items.push(p);
+    }
+    return boards;
+  }
+
+  // ---------- SVG figures ----------
+  const svg = (vb, body, label) => `<svg viewBox="${vb.join(' ')}" role="img" aria-label="${label}">${body}</svg>`;
+  const tx = (x, y, s, f, a = 'start', extra = '') => `<text x="${x}" y="${y}" font-size="${f}" text-anchor="${a}" ${extra}>${s}</text>`;
+  const hdim = (x1, x2, y, f, label, below = false) =>
+    `<line class="dim" x1="${x1}" y1="${y}" x2="${x2}" y2="${y}"/><line class="dim" x1="${x1}" y1="${y - f*.4}" x2="${x1}" y2="${y + f*.4}"/><line class="dim" x1="${x2}" y1="${y - f*.4}" x2="${x2}" y2="${y + f*.4}"/>` +
+    tx((x1 + x2) / 2, below ? y + f * 1.2 : y - f * .4, label, f, 'middle');
+  const vdim = (x, y1, y2, f, label, left = true) =>
+    `<line class="dim" x1="${x}" y1="${y1}" x2="${x}" y2="${y2}"/><line class="dim" x1="${x - f*.4}" y1="${y1}" x2="${x + f*.4}" y2="${y1}"/><line class="dim" x1="${x - f*.4}" y1="${y2}" x2="${x + f*.4}" y2="${y2}"/>` +
+    (left ? tx(x - f * .5, (y1 + y2) / 2, label, f, 'middle', `transform="rotate(-90 ${x - f*.5} ${(y1 + y2) / 2})"`)
+          : tx(x + f * .5, (y1 + y2) / 2 + f * .35, label, f, 'start'));
+
+  function figTop(d) {
+    const S = d.S, h = S / 2, c = S / 4, f = S / 26, R = d.rail / 2;
+    const oct = (o) => { const a = h - o, b = h - c - o * 0.414; return `${-b},${-a} ${b},${-a} ${a},${-b} ${a},${b} ${b},${a} ${-b},${a} ${-a},${b} ${-a},${-b}`; };
+    const frame = (rot, name) => {
+      const legs = `<rect class="wood" x="${R - d.lw}" y="${d.t/2}" width="${d.lw}" height="${d.t}"/>` +
+                   `<rect class="far" x="${-R}" y="${-d.t*1.5}" width="${d.lw}" height="${d.t}"/>`;
+      const horns = d.hw ? `<rect class="hot" x="${R - d.hw}" y="${d.t/2}" width="${d.hw}" height="${d.t}"/><rect class="hot" x="${-R}" y="${-d.t*1.5}" width="${d.hw}" height="${d.t}"/>` : '';
+      return `<g transform="rotate(${rot})"><rect class="wood" x="${-R}" y="${-d.t/2}" width="${d.rail}" height="${d.t}"/>${legs}${horns}</g>`;
+    };
+    const lab = (ang, s) => { const r = R * 0.55, a = ang * Math.PI / 180; return tx(r * Math.cos(a) + f*.6, r * Math.sin(a) - f*.6, s, f); };
+    const body = `<polygon class="tray" points="${oct(0)}"/><polygon class="rim" points="${oct(2)}"/>` +
+      frame(-45) + frame(45) + lab(-45, 'Rail A') + lab(45 + 180, 'Rail B') +
+      tx(0, -h - f * 1.1, `Tray, ${S} in across the flats`, f * 1.1, 'middle') +
+      tx(0, h + f * 1.8, d.hw ? 'Orange = horns, inside the hollow rim' : 'No horns: rim drops around the frame', f, 'middle') +
+      tx(0, h - 2 - f * .6, 'dashed = rim inner wall', f * .85, 'middle', 'fill-opacity=".7"');
+    return svg([-h - f*2, -h - f*3, S + f*4, S + f*6], body, 'Top view');
+  }
+
+  function figElev(d, frameB) {
+    const L = d.rail, w = d.w, hh = d.hh, floor = hh + d.H, lw = d.lw, hw = d.hw, c = L / 2;
+    const f = Math.max(L, floor) / 26;
+    const railPath = frameB
+      ? `M0 ${hh} H${L} V${hh + w} H${c + d.nw/2} V${hh + w - d.nd} H${c - d.nw/2} V${hh + w} H0 Z`
+      : `M0 ${hh} H${c - d.nw/2} V${hh + d.nd} H${c + d.nw/2} V${hh} H${L} V${hh + w} H0 Z`;
+    const legP = (x0, dir, cls) => {
+      const X = a => x0 + dir * a;
+      return hh > 0
+        ? `<path class="${cls}" d="M${X(0)} 0 H${X(hw)} V${hh} H${X(lw)} V${floor} H${X(0)} Z"/>`
+        : `<path class="${cls}" d="M${X(0)} 0 H${X(lw)} V${floor} H${X(0)} Z"/>`;
+    };
+    const hornHot = hh > 0 ? `<rect class="hot" x="0" y="0" width="${hw}" height="${hh}"/><rect class="hot" x="${L - hw}" y="0" width="${hw}" height="${hh}"/>` : '';
+    let fast = '';
+    if (st.opt === 'A') {
+      fast = [[1, hh + 1], [lw - 1, hh + 1], [lw / 2, hh + w - 1]].map(([x, y]) => `<circle class="screw" cx="${x}" cy="${y}" r="${f*.22}"/>`).join('');
+    } else {
+      fast = `<circle class="hole" cx="${d.P.x}" cy="${hh + w - d.P.z}" r="${f*.3}"/><circle class="hole" cx="${d.L.x}" cy="${hh + w - d.L.z}" r="${f*.3}"/>`;
+    }
+    const body =
+      `<line class="floor" x1="${-f*3}" y1="${floor}" x2="${L + f*3}" y2="${floor}"/>` +
+      legP(L, -1, 'far') + `<path class="wood" d="${railPath}"/>` + legP(0, 1, 'wood') + hornHot + fast +
+      hdim(0, L, -f * 1.3, f, `Rail ${fr(L)}`) +
+      vdim(-f * 1.6, 0, floor, f, `Leg ${fr(d.leg)}`) +
+      vdim(L + f * 1.2, hh, floor, f, `H ${fr(d.H)}`, false) +
+      tx(c, hh + w + f * 2.4, `Notch from ${frameB ? 'BOTTOM' : 'TOP'}: ${fn(d.nw)} × ${fr(d.nd)}`, f, 'middle') +
+      tx(c, floor - f * .8, 'dashed leg = far face', f * .85, 'middle', 'fill-opacity=".7"');
+    return svg([-f * 3.2, -f * 2.8, L + f * 9.5, floor + f * 3.6], body, frameB ? 'Frame B' : 'Frame A');
+  }
+
+  function figLeg(d) {
+    const lw = d.lw, w = d.w, hh = d.hh, hw = d.hw, run = lw + 4.5, depth = hh + w + 2.5, f = 0.42;
+    let marks = '';
+    if (st.opt === 'A') {
+      marks = [[1, hh + 1], [lw - 1, hh + 1], [lw / 2, hh + w - 1]].map(([x, y]) => `<circle class="screw" cx="${x}" cy="${y}" r=".16"/>`).join('') +
+        tx(lw + .5, hh + w + 1.0, 'Glue + 3 screws, 1 in from edges', f) + tx(lw + .5, hh + w + 1.6, '', f);
+    } else {
+      const Py = hh + w - d.P.z, Ly = hh + w - d.L.z;
+      marks = `<circle class="hole" cx="${d.P.x}" cy="${Py}" r=".19"/><circle class="hole" cx="${d.L.x}" cy="${Ly}" r=".19"/>` +
+        tx(d.P.x + .3, Py + .15, 'P', f) + tx(d.L.x + .3, Ly + .15, 'L', f) +
+        tx(lw + .5, hh + w + .7, `P = pivot: ${fr(d.P.x)} in, ${fr(d.P.z)} up`, f) +
+        tx(lw + .5, hh + w + 1.3, `L = lock pin: ${fr(d.L.x)} in, ${fr(d.L.z)} up`, f);
+    }
+    const legPath = hh > 0 ? `M0 0 H${hw} V${hh} H${lw} V${depth} H0 Z` : `M0 0 H${lw} V${depth} H0 Z`;
+    const body =
+      `<rect class="wood" x="0" y="${hh}" width="${run}" height="${w}"/>` +
+      `<path class="wood" d="${legPath}" fill-opacity=".95"/>` +
+      (hh > 0 ? `<rect class="hot" x="0" y="0" width="${hw}" height="${hh}"/>` : '') + marks +
+      (hh > 0 ? hdim(0, hw, -.5, f, `horn ${fr(hw)}`) + vdim(-.5, 0, hh, f, fr(hh)) : '') +
+      hdim(0, lw, depth + .5, f, `leg ${fr(lw)}`, true) +
+      vdim(run + .4, hh, hh + w, f, `rail ${fr(w)}`, false) +
+      tx(lw + .5, hh - .25, 'leg top flush with rail top', f);
+    return svg([-1.4, -1.4, run + 5.6, depth + 2.6], body, 'Leg top detail');
+  }
+
+  function figNotch(d) {
+    const len = 12, w = d.w, nw = d.nw, nd = d.nd, c = len / 2, gap = 2.2, f = .5;
+    const yB = 0, yA = w + gap;
+    const B = `M0 ${yB} H${len} V${yB + w} H${c + nw/2} V${yB + w - nd} H${c - nw/2} V${yB + w} H0 Z`;
+    const A = `M0 ${yA} H${c - nw/2} V${yA + nd} H${c + nw/2} V${yA} H${len} V${yA + w} H0 Z`;
+    const body = `<path class="wood" d="${B}"/><path class="wood" d="${A}"/>` +
+      `<path class="arrow" d="M${c} ${yB + w - nd + .3} V${yA + nd - .3}"/>` +
+      tx(-.3, yB + w / 2 + .2, 'Rail B', f, 'end') + tx(-.3, yA + w / 2 + .2, 'Rail A', f, 'end') +
+      hdim(c - nw/2, c + nw/2, yA + w + .6, f, `${fn(nw)} wide`, true) +
+      vdim(len + .4, yA, yA + nd, f, `${fr(nd)} deep`, false) +
+      tx(c, -.5, 'Rail B turns 90° and drops onto Rail A', f, 'middle');
+    return svg([-3, -1.3, len + 8.6, yA + w + 3.4], body, 'Cross-lap detail');
+  }
+
+  function figFold(d) {
+    const L = d.rail, w = d.w, lw = d.lw, hh = d.hh, f = L / 26;
+    const x1 = d.P.x - (w - 1 + hh), x2 = d.P.x + d.foldExt, y1 = w - 2, y2 = w + lw - 2;
+    const near = `<rect class="wood" x="${x1}" y="${y1}" width="${x2 - x1}" height="${y2 - y1}" fill-opacity=".85"/>`;
+    const far = `<rect class="far" x="${L - x2}" y="${y1}" width="${x2 - x1}" height="${y2 - y1}"/>`;
+    const body = far + `<rect class="wood" x="0" y="0" width="${L}" height="${w}"/>` + near +
+      `<circle class="hole" cx="${d.P.x}" cy="${w - 1}" r="${f*.3}"/><circle class="hole" cx="${L - d.P.x}" cy="${w - 1}" r="${f*.3}"/>` +
+      hdim(Math.min(0, x1), Math.max(L, L - x1), -f * 1.2, f, `≈ ${fr(d.foldLen)} long`) +
+      vdim(L + f * 1.2 - Math.min(0, x1), 0, y2, f, `${fr(d.foldH)}`, false) +
+      tx(L / 2, y2 + f * 1.6, 'Legs fold in on opposite faces and pass each other', f * .9, 'middle');
+    return svg([-f * 2, -f * 2.6, L + f * 7, y2 + f * 4.6], body, 'Folded frame');
+  }
+
+  // ---------- render ----------
+  function render() {
+    const d = model();
+    document.documentElement.classList.toggle('light', !!st.light);
+    document.querySelectorAll('.seg').forEach(g => g.querySelectorAll('button').forEach(b => b.classList.toggle('on', String(st[g.dataset.key]) === b.dataset.v)));
+    document.querySelectorAll('[data-m]').forEach(i => { if (document.activeElement !== i) i.value = st.m[i.dataset.m] || ''; });
+    $('#m5row').style.display = d.noHorn ? '' : 'none';
+    $('#legnote').innerHTML = d.flags.map(([k, s]) => `<div class="flag ${k}">${s}</div>`).join('');
+    $('#mflags').innerHTML = d.mflags.map(([k, s]) => `<div class="flag ${k}">${s}</div>`).join('');
+
+    // key numbers
+    $('#key').innerHTML = [
+      [fr(d.rail), `Rail final length${d.measured ? '' : ' (estimate)'}`],
+      [fr(d.leg), 'Leg length'],
+      [`${fn(d.nw, '')} × ${fr(d.nd, '')}`, 'Notch width × depth (in)'],
+      [d.hh ? `${fr(d.hw, '')} × ${fr(d.hh, '')}` : 'none', 'Horn width × height (in)'],
+      [fr(d.H + 2), 'Approx. rim top height'],
+      [fr(d.tip), `Tip line from center (edge at ${fr(d.edge)})`]
+    ].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('');
+    $('#keyflags').innerHTML = d.flags.map(([k, s]) => `<div class="flag ${k}">${s}</div>`).join('');
+
+    // cut list
+    const legStock = st.leg;
+    $('#cutlist').innerHTML = `<tr><th>Part</th><th>Qty</th><th>Stock</th><th>Cut</th><th>Final</th></tr>
+      <tr><td>Rail A · notch on top</td><td>1</td><td>2x4 on edge</td><td class="num">${fr(d.cutRail)}</td><td class="num">${fr(d.rail)}</td></tr>
+      <tr><td>Rail B · notch on bottom</td><td>1</td><td>2x4 on edge</td><td class="num">${fr(d.cutRail)}</td><td class="num">${fr(d.rail)}</td></tr>
+      <tr><td>Legs</td><td>4</td><td>${legStock}</td><td class="num">${fr(d.leg)}</td><td class="num">${fr(d.leg)}</td></tr>`;
+
+    // boards
+    const rails = [{ n: 'Rail A', len: d.cutRail }, { n: 'Rail B', len: d.cutRail }];
+    const legs = [1, 2, 3, 4].map(i => ({ n: 'Leg ' + i, len: d.leg }));
+    const groups = legStock === '2x4' ? [['2x4', rails.concat(legs)]] : [['2x4', rails], ['2x3', legs]];
+    let html = '';
+    for (const [stock, parts] of groups) {
+      const b8 = pack(parts, 96), b10 = pack(parts, 120);
+      const show = (bs, L, tag) => bs.map((b, i) => `<div class="b"><b>${tag} ${stock} #${i + 1}</b> <span class="mut small">· ${b.items.map(p => p.n + ' ' + fr(p.len)).join(', ')} · offcut ≈ ${fr(L - b.used)}</span>
+          <div class="stick">${b.items.map(p => `<i style="width:${p.len / L * 100}%">${p.n}</i>`).join('')}</div></div>`).join('');
+      html += show(b8, 96, '8 ft');
+      if (b10 && b10.length < b8.length) html += `<div class="flag info">Or buy ${b10.length} × 10 ft ${stock} instead of ${b8.length} × 8 ft.</div>`;
+    }
+    $('#boards').innerHTML = html;
+
+    // hardware
+    const A = st.opt === 'A';
+    $('#hw').innerHTML = `<tr><th>Item</th><th>Qty</th><th>Spec</th></tr>` + (A ? `
+      <tr><td>Wood glue</td><td>1</td><td>Titebond III (water resistant)</td></tr>
+      <tr><td>Screws</td><td>12</td><td>#9 × 2-1/2 in exterior wood screws (3 per leg)</td></tr>` : `
+      <tr><td>Pivot bolts</td><td>4</td><td>3/8-16 × 3-1/2 in carriage bolts</td></tr>
+      <tr><td>Lock pins</td><td>4</td><td>3/8 in clevis pins, 3 in or more usable length, with R-clips</td></tr>
+      <tr><td>Knobs</td><td>4</td><td>3/8-16 star knobs, through-hole</td></tr>
+      <tr><td>Washers</td><td>8</td><td>3/8 in fender washers</td></tr>`) + `
+      <tr><td>Feet</td><td>4</td><td>Rubber or felt pads (indoor floors)</td></tr>
+      <tr><td>Finish</td><td>1 qt</td><td>Water-based exterior polyurethane, 3 coats, or exterior paint</td></tr>
+      <tr><td>Paste wax</td><td>—</td><td>For the notch faces</td></tr>`;
+
+    // figures
+    const figs = [
+      ['top', figTop(d), 'Top view, tray shown as outline. Rails run corner to corner.'],
+      ['elevA', figElev(d, false), 'Frame A: notch cut from the top edge.'],
+      ['elevB', figElev(d, true), 'Frame B: notch cut from the bottom edge.'],
+      ['notch', figNotch(d), 'Cross-lap. Snug by hand. Rail tops flush.'],
+      ['leg', figLeg(d), `Leg top on the rail face (near end). Option ${st.opt}.${st.opt === 'B' ? ' Hole positions: from the rail end, and up from the rail bottom edge.' : ''}`]
+    ];
+    if (st.opt === 'B') figs.push(['fold', figFold(d), 'Option B, folded. Circles = pivot bolts.']);
+    const F = Object.fromEntries(figs.map(([k, s, c]) => [k, `<figure>${s}<figcaption>${c}</figcaption></figure>`]));
+    $('#figs').innerHTML = figs.map(([k]) => F[k]).join('');
+
+    // steps
+    const steps = [
+      ['measure', 'Measure stock and tray', `<p>Fill in section 2: S1, S2, M1–M4${d.noHorn ? ', M5' : ''}. Check that all flags are green.</p>`],
+      ['cut', 'Cut the parts', `<ul><li>Cut 2 rails at ${v(d.cutRail)}${d.measured ? ' (final length)' : ' (2 in long on purpose)'}.</li><li>Cut 4 legs at ${v(d.leg)} from ${st.leg}.</li><li>Square all ends. Pick the straightest board for the rails.</li></ul>`],
+      ['mark', 'Mark the cross-lap', `<ul><li>Clamp the rails together, edges and ends flush.</li><li>Mark the center line at ${v(d.cutRail / 2)} from one end.</li><li>Mark the notch ${v(d.nw, 32)} wide (stock + 1/32), centered on the line, across both rails.</li><li>Label one rail <b>A</b> (top notch) and one <b>B</b> (bottom notch).</li></ul>`],
+      ['notch', 'Cut the notches', `<ul><li>Depth ${v(d.nd)} (half the rail height).</li><li>Rail A: from the top edge. Rail B: from the bottom edge.</li><li>Dado stack, or kerf cuts and a chisel. Keep the bottom flat.</li></ul>`, 'notch'],
+      ['lap', 'Test the lap', `<ul><li>Push B onto A by hand. No mallet.</li><li>Rail tops must be flush. If B sits high, deepen a notch a little.</li><li>Wax the notch faces.</li></ul>`],
+      ['trim', 'Trim the rails to length', d.measured ? `<p>Rails were cut to the final length ${v(d.rail)}. Skip this step, or confirm the length with the tray.</p>`
+        : `<ul><li>Turn the tray upside down. Set the X on it. Check where the rail ends land.</li><li>Trim to ${v(d.rail)} (or M4 − 1/2 in when you have it).</li><li>Remove the <b>same amount from both ends</b> (${v(d.trimEach)} each) so the notch stays centered.</li></ul>`, 'top'],
+      ['horn', d.noHorn ? 'Leg tops (no horns)' : 'Cut the horns', d.noHorn ? `<p>No horns for your tray. Leave the leg tops square. Break the edges.</p>`
+        : `<ul><li>On each leg top, remove a block ${v(d.lw - d.hw)} long × ${v(d.hh)} deep from the inner side.</li><li>This leaves a ${v(d.hw)} × ${v(d.hh)} horn on the outer edge.</li><li>Band saw or two cuts on the miter saw with a stop. Test one horn in the rim channel before you cut the rest.</li></ul>`, 'leg'],
+      ['ease', 'Ease all edges', `<ul><li>1/4 in roundover on all exposed edges, including horns.</li><li>Chamfer the leg bottoms 1/8 in.</li><li>Sand 120, then 180 grit.</li></ul>`],
+      ['attach', 'Attach the legs', `<ul><li>Leg on the rail face. Leg outer edge flush with the rail end. Leg top (not the horn) flush with the rail top.</li><li>Near-face leg at one end, far-face leg at the other end. Do the same on both rails.</li><li>Square the leg to the rail before you fix it.</li>${A
+          ? `<li><b>Option A:</b> glue, clamp, then 3 screws from the leg into the rail, 1 in from the edges.</li>`
+          : `<li><b>Option B:</b> clamp square. Drill 3/8 in holes through leg and rail at P (${fr(d.P.x)} from end, ${fr(d.P.z)} above rail bottom) and L (${fr(d.L.x)} from end, ${fr(d.L.z)} above rail bottom).</li><li>Carriage bolt in from the leg side. Washer and star knob on the rail side. Clevis pin in L.</li>`}</ul>`, 'elevA'],
+      ['fit', 'Test fit with the tray', `<ul><li>Assemble the X. Set the tray on it.</li><li>The tray floor must sit flat on both rails with no rock.</li><li>${d.noHorn ? 'The rim must drop around the rail ends with clearance.' : 'The horns must go into the rim without lifting the tray.'}</li><li>If it rocks, plane the high rail top.</li></ul>`, 'top'],
+      ['finish', 'Finish', `<ul><li>Take the frames apart${A ? '' : ' and remove the hardware'}.</li><li>3 coats of water-based exterior finish. Include notch faces and leg bottoms (end grain takes up water).</li><li>Re-wax the notches. Add the feet.</li></ul>`],
+      ['load', 'Load test', `<ul><li>Fill the tray with water or sand.</li><li>Push hard on each side and each corner.</li><li>Look for wobble, tipping, or a leg that moves.</li></ul>`]
+    ];
+    const ids = steps.map(s => s[0]);
+    $('#steplist').innerHTML = steps.map(([id, t, b, fig], i) => `
+      <div class="step ${st.done[id] ? 'done' : ''}" id="s-${id}">
+        <div class="shead"><button class="chk" data-step="${id}" aria-label="Mark done">${st.done[id] ? '✓' : ''}</button>
+          <div class="stitle"><span class="snum">${i + 1}</span>${t}</div></div>
+        <div class="sbody">${b}${fig ? `<div class="sfig">${F[fig] || ''}</div>` : ''}</div>
+      </div>`).join('');
+    const n = ids.filter(id => st.done[id]).length;
+    $('#pct').textContent = `${n} / ${ids.length}`;
+    $('#barfill').style.width = (n / ids.length * 100) + '%';
+    const nxt = ids.find(id => !st.done[id]);
+    $('#next').style.display = nxt ? '' : 'none';
+    $('#next').dataset.target = nxt || '';
+    $('#next').textContent = nxt ? `Step ${ids.indexOf(nxt) + 1} ↓` : '';
+
+    // storage
+    $('#store').innerHTML = `<tr><th>Version</th><th>How</th><th>Stored size</th></tr>
+      <tr><td>A · fixed legs</td><td>Lift frame B off frame A. Stack the frames.</td><td class="num">${fr(d.rail + 0)} × ${fr(d.leg)} × ${fr(d.t * 4)}</td></tr>
+      <tr><td>B · fold-flat</td><td>Lift apart. Pull the pins. Swing the legs in. Tighten the knobs.</td><td class="num">2 × (${fr(d.foldLen)} × ${fr(d.foldH)} × ${fr(d.t * 3)})</td></tr>`;
+
+    // notes
+    $('#notelist').innerHTML = `<ul style="margin:0;padding-left:20px">
+      <li><b>Stability:</b> the tip line is ${fr(d.tip)} from center. The tray edge is ${fr(d.edge)} from center. A child who leans hard on an edge can tip an empty stand. Water or sand in the tray adds a lot of stability.</li>
+      <li><b>Option B joint:</b> the pivot and pin are only ${fr(d.pinGap)} apart. That is weaker than a glued face lap. Tighten the knobs firmly. With the tray on, the ${d.noHorn ? 'rim' : 'horns'} also stop the legs from turning. If the holes wear and the legs wobble, change to Option A.</li>
+      <li><b>Carry it in pieces:</b> frame B lifts off. Do not lift the full stand by the tray.</li>
+      <li><b>Why not the joint in the reference photo:</b> there the rail end sits in a notch in the leg, and the screws go into end grain. The face lap here is long grain to long grain, so it is stronger.</li>
+      <li><b>Wood movement:</b> outdoor wood swells. If the lap gets tight, sand the notch faces a little and wax again.</li></ul>`;
+  }
+
+  // ---------- events ----------
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const seg = b.closest('.seg');
+    if (seg) { st[seg.dataset.key] = b.dataset.v; if (st.opt === 'B') st.leg = '2x4'; save(); render(); return; }
+    if (b.dataset.step) {
+      const id = b.dataset.step; st.done[id] = !st.done[id]; save(); render();
+      if (st.done[id]) { const t = $('#next').dataset.target; if (t) document.getElementById('s-' + t).scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      return;
+    }
+    if (b.id === 'next' && b.dataset.target) document.getElementById('s-' + b.dataset.target).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (b.id === 'reset' && confirm('Clear all checked steps?')) { st.done = {}; save(); render(); }
+    if (b.id === 'theme') { st.light = !st.light; save(); render(); }
+  });
+  document.addEventListener('input', e => {
+    const k = e.target.dataset && e.target.dataset.m; if (!k) return;
+    st.m[k] = e.target.value; save(); render();
+  });
+
+  // screen wake lock (keeps the phone on while you work)
+  let lock = null;
+  const wakeBtn = $('#wake');
+  if (!('wakeLock' in navigator)) wakeBtn.style.display = 'none';
+  const getLock = async () => { try { lock = await navigator.wakeLock.request('screen'); wakeBtn.classList.add('on'); lock.addEventListener('release', () => { if (!wakeBtn.dataset.want) wakeBtn.classList.remove('on'); }); } catch (_) { wakeBtn.classList.remove('on'); } };
+  wakeBtn.addEventListener('click', async () => {
+    if (wakeBtn.dataset.want) { delete wakeBtn.dataset.want; if (lock) await lock.release(); lock = null; wakeBtn.classList.remove('on'); }
+    else { wakeBtn.dataset.want = '1'; await getLock(); }
+  });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && wakeBtn.dataset.want) getLock(); });
+
+  render();
+})();
+</script>
+</body>
+</html>
